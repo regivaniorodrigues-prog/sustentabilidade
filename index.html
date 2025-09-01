@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projeto Semeando Sustentabilidade</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #e0f7fa, #b2ebf2);
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+header {
+    background-color: #00796b;
+    color: white;
+    padding: 20px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+header h1 { margin: 0; font-size: 28px; }
+header p { margin: 5px 0; }
+#game-container { margin: 20px; position: relative; }
+#planet { font-size: 80px; margin: 20px 0; transition: transform 0.5s ease; display:inline-block; }
+#planet.jump { animation: jump 0.5s; }
+@keyframes jump {
+    0% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-20px) rotate(10deg); }
+    50% { transform: translateY(0) rotate(-10deg); }
+    75% { transform: translateY(-10px) rotate(5deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+}
+.emoji-effect {
+    position: absolute;
+    font-size: 30px;
+    animation: floatUp 2s forwards;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-80px); opacity: 0; }
+}
+.question {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.answers button {
+    display: block;
+    margin: 8px auto;
+    padding: 12px;
+    width: 80%;
+    background: #4db6ac;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.answers button:hover { background: #00796b; }
+#result { font-size: 22px; margin-top: 20px; font-weight: bold; }
+#start-btn, #restart-btn { padding: 15px 30px; background: #00796b; color: white; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 20px; }
+#restart-btn { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>PROJETO SEMEANDO SUSTENTABILIDADE</h1>
+<p>EEEP Irmã Ana Zélia da Fonseca</p>
+<p>Disciplina: Biologia</p>
+<p>Professora: Luciene Sousa</p>
+</header>
+
+<div id="game-container">
+<div id="planet">🌍</div>
+<button id="start-btn">Iniciar Quiz</button>
+<button id="restart-btn">Recomeçar</button>
+<div id="quiz" style="display:none;"></div>
+<div id="result"></div>
+</div>
+
+<script>
+// Banco maior de perguntas
+const allQuestions = [
+    { q: "Qual das opções é uma fonte de energia limpa?", options: ["Solar","Carvão","Petróleo","Gás"], answer: 0 },
+    { q: "O que podemos fazer para reduzir o lixo em casa?", options: ["Reciclar","Jogar tudo no lixo","Queimar","Ignorar"], answer: 0 },
+    { q: "Por que é importante economizar água?", options: ["Para preservar o planeta","Para gastar menos","Não é importante","Apenas por costume"], answer: 0 },
+    { q: "O que significa compostagem?", options: ["Transformar restos orgânicos em adubo","Jogar lixo no chão","Reciclar plástico","Queimar resíduos"], answer: 0 },
+    { q: "Qual animal ajuda a polinizar plantas?", options: ["Abelha","Cachorro","Gato","Peixe"], answer: 0 },
+    { q: "Plantar árvores ajuda a:", options: ["Produzir oxigênio","Poluir","Aumentar calor","Fechar rios"], answer: 0 },
+    { q: "Qual tipo de transporte é mais sustentável?", options: ["Bicicleta","Carro sozinho","Avião","Moto"], answer: 0 },
+    { q: "Separar o lixo corretamente serve para:", options: ["Facilitar reciclagem","Poluir mais","Nada","Gastar espaço"], answer: 0 },
+    { q: "O que é consumo consciente?", options: ["Comprar apenas o necessário","Comprar tudo","Gastar sem pensar","Ignorar"], answer: 0 },
+    { q: "Qual atitude protege os oceanos?", options: ["Evitar jogar lixo","Jogar lixo","Queimar plástico","Poluir rios"], answer: 0 },
+    { q: "O que é reciclagem?", options: ["Transformar materiais usados em novos","Destruir lixo","Jogar lixo","Ignorar resíduos"], answer: 0 },
+    { q: "Qual ação ajuda a economizar energia?", options: ["Desligar luzes","Deixar luz acesa","Usar aquecedor sempre","Ligar todos aparelhos"], answer: 0 },
+    { q: "O que é poluição do ar?", options: ["Excesso de gases prejudiciais","Ar puro","Plantas crescendo","Água limpa"], answer: 0 },
+    { q: "Qual material é reciclável?", options: ["Papel","Restos de comida","Lixo hospitalar","Cinzas"], answer: 0 }
+];
+
+function shuffleArray(array){
+    for(let i=array.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+}
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+
+const planetStages = ["🌍","🌎","🌏","🌍🌱","🌍🌸🦋"];
+
+const startBtn = document.getElementById("start-btn");
+const restartBtn = document.getElementById("restart-btn");
+const quizDiv = document.getElementById("quiz");
+const resultDiv = document.getElementById("result");
+const planetDiv = document.getElementById("planet");
+const gameContainer = document.getElementById("game-container");
+
+startBtn.addEventListener("click", startQuiz);
+restartBtn.addEventListener("click", startQuiz);
+
+function startQuiz(){
+    startBtn.style.display = "none";
+    restartBtn.style.display = "none";
+    quizDiv.style.display = "block";
+    resultDiv.innerHTML = "";
+    currentQuestion = 0;
+    score = 0;
+    shuffleArray(allQuestions);
+    questions = allQuestions.slice(0,10);
+    updatePlanet();
+    showQuestion();
+}
+
+function showQuestion(){
+    if(currentQuestion<questions.length){
+        const q = questions[currentQuestion];
+        quizDiv.innerHTML = `<div class='question'><p>${q.q}</p></div>`;
+        let answersHTML = "<div class='answers'>";
+        q.options.forEach((opt,index)=>{
+            answersHTML += `<button onclick='checkAnswer(${index})'>${opt}</button>`;
+        });
+        answersHTML += "</div>";
+        quizDiv.innerHTML += answersHTML;
+    } else {
+        endQuiz();
+    }
+}
+
+function checkAnswer(selected){
+    const q = questions[currentQuestion];
+    if(selected===q.answer){
+        score++;
+        animatePlanet();
+        addEmojiEffect();
+        updatePlanet();
+    }
+    currentQuestion++;
+    setTimeout(showQuestion,500);
+}
+
+function animatePlanet(){
+    planetDiv.classList.add("jump");
+    setTimeout(()=>{ planetDiv.classList.remove("jump"); }, 500);
+}
+
+function addEmojiEffect(){
+    const emojis = ["🌸","☀️","☁️","🌿","🦋"];
+    const emoji = document.createElement("div");
+    emoji.className="emoji-effect";
+    emoji.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    emoji.style.left = Math.random()*60 + "%";
+    gameContainer.appendChild(emoji);
+    setTimeout(()=>{ gameContainer.removeChild(emoji); }, 2000);
+}
+
+function updatePlanet(){
+    if(score===0) planetDiv.innerHTML=planetStages[0];
+    else if(score<=2) planetDiv.innerHTML=planetStages[1];
+    else if(score<=5) planetDiv.innerHTML=planetStages[2];
+    else if(score<=8) planetDiv.innerHTML=planetStages[3];
+    else planetDiv.innerHTML=planetStages[4];
+}
+
+function endQuiz(){
+    quizDiv.style.display="none";
+    restartBtn.style.display="inline-block";
+    if(score===questions.length){
+        resultDiv.innerHTML="🎉 Parabéns! O planeta está feliz e cheio de vida! 🌍🌸🦋";
+    } else {
+        resultDiv.innerHTML="🌱 Você está no caminho! O planeta cresceu um pouco, mas pode florescer mais. Tente novamente!";
+    }
+
+    // Mostrar respostas corretas
+    let answersList = "<h3>Respostas corretas:</h3><ul>";
+    questions.forEach((q,i)=>{
+        answersList += `<li>Q${i+1}: ${q.options[q.answer]}</li>`;
+    });
+    answersList += "</ul>";
+    resultDiv.innerHTML += answersList;
+}
+</script>
+
+</body>
+</html>
